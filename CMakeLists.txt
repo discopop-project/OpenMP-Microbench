@@ -7,7 +7,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0")
 include(FindOpenMP)
 
 function(doa_all_bench_gen array_size)
-    add_executable(doall_bench_${array_size} doall_bench.cc commons.cc)
+    add_executable(doall_bench_${array_size} doall_bench.cc doall_tests.cc commons.cc)
     target_compile_definitions(doall_bench_${array_size} PRIVATE ARRAY_SIZE=${array_size})
     if(OpenMP_CXX_FOUND)
         target_link_libraries(doall_bench_${array_size} PUBLIC OpenMP::OpenMP_CXX)
@@ -21,6 +21,7 @@ endforeach ()
 
 add_executable(reduction_bench
         reduction_bench.cc
+        reduction_tests.cc
         commons.cc)
 
 #add_executable(task_bench
