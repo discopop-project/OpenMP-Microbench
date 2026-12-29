@@ -24,6 +24,7 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 #include "doall_bench.h"
@@ -81,7 +82,8 @@ double MeasureSpeedup(int threads) {
     const long steps = 40000;
     std::vector<double> results(iterations);
 
-    std::vector<double> speedups;
+    // the fastest repetitions, as other processes only add time and a single one is enough to disturb the parallel loop
+    double sequential = std::numeric_limits<double>::max(), parallel = sequential;
     for (int repetition = 0; repetition < 5; repetition++) {
         auto before = std::chrono::steady_clock::now();
         for (int i = 0; i < iterations; i++) {
@@ -93,11 +95,12 @@ double MeasureSpeedup(int threads) {
             results[i] = Compute(i, steps);
         }
         auto after = std::chrono::steady_clock::now();
-        speedups.push_back(std::chrono::duration<double>(between - before) / std::chrono::duration<double>(after - between));
+        sequential = std::min(sequential, std::chrono::duration<double>(between - before).count());
+        parallel = std::min(parallel, std::chrono::duration<double>(after - between).count());
     }
     volatile double used = results[iterations / 2]; // keeps the compiler from removing the work
     (void) used;
-    return Median(speedups);
+    return sequential / parallel;
 }
 
 int main(int argc, char **argv) {
