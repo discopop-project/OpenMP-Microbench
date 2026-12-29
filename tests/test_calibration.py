@@ -8,6 +8,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -73,17 +74,23 @@ def compiler() -> str:
         pytest.skip(str(error))
 
 
-def test_the_machine_is_measured(compiler: str, tmp_path: Path) -> None:
+@pytest.mark.parametrize("gcc", [False, True], ids=["default compiler", "g++"])
+def test_the_machine_is_measured(compiler: str, tmp_path: Path, gcc: bool) -> None:
     """Only the plausibility: the values depend on the machine."""
+    if gcc:
+        compiler = "g++"
+        if shutil.which(compiler) is None:
+            pytest.skip("g++ is not installed")
     threads = min(2, os.cpu_count() or 1)
     output = tmp_path / "result.json"
     command = [sys.executable, "-m", "discopop_openmp_microbench", "-T", str(threads), "-O", str(output)]
-    subprocess.run(command, check=True)
+    subprocess.run(command + ["--compiler", compiler], check=True)
 
     result = json.loads(output.read_text())
     assert (result["threads"], result["compiler"]) == (threads, compiler)
     assert 0 < result["doall_delay_us"] < 10000 and 0 < result["reduction_delay_us"] < 10000
-    assert 0.3 < result["speedup"] < 2 * threads
+    # below 1 if the compiler optimizes the sequential loop more than the parallel one, as GCC 13 did
+    assert 0.6 * threads < result["speedup"] < 1.4 * threads
 
 
 def test_a_missing_openmp_support_is_reported(compiler: str) -> None:
