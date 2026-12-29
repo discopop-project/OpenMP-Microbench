@@ -42,9 +42,9 @@ jobs:
 
       - name: Check the Python code and the version
         run: |
-          python -m black -l 120 --check discopop_openmp_microbench scripts tests
-          python -m ruff check --line-length 120 discopop_openmp_microbench scripts tests
-          python -m mypy --strict discopop_openmp_microbench scripts/release.py
+          python -m black -l 120 --check discopop_microbenchmark scripts tests
+          python -m ruff check --line-length 120 discopop_microbenchmark scripts tests
+          python -m mypy --strict discopop_microbenchmark scripts/release.py
           python scripts/release.py check
 
       - name: Build all benchmarks with CMake
@@ -69,5 +69,5 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
           cd "$RUNNER_TEMP"
-          venv/bin/discopop_openmp_microbench -T 2 -O calibration.json
+          venv/bin/discopop_microbenchmark -T 2 -O calibration.json
           cat calibration.json
