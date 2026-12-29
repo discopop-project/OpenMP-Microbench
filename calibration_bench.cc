@@ -1,3 +1,15 @@
+/*
+ * This file is part of the DiscoPoP software
+ * (http://www.discopop.tu-darmstadt.de)
+ *
+ * Copyright (c) 2020, Technische Universitaet Darmstadt, Germany
+ *
+ * This software may be modified and distributed under the terms of
+ * the 3-Clause BSD License.  See the LICENSE file in the package base
+ * directory for details.
+ *
+ */
+
 // Quick calibration: the time to start a parallel loop, with and without a reduction, and the speedup of a compute-bound
 // loop, with fixed parameters. It takes about a second. The delays are measured with the tests DOALL and FOR (reduction).
 //

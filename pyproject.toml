@@ -1,0 +1,69 @@
+# This file is part of the DiscoPoP software (http://www.discopop.tu-darmstadt.de)
+#
+# Copyright (c) 2020, Technische Universitaet Darmstadt, Germany
+#
+# This software may be modified and distributed under the terms of
+# the 3-Clause BSD License.  See the LICENSE file in the package base
+# directory for details.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "discopop-openmp-microbench"
+dynamic = ["version"]
+description = "DiscoPoP OpenMP Microbenchmark: start-up delays of parallel loops and speedup of the machine it runs on"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+
+authors = [
+    {name = "TU Darmstadt and Iowa State University", email = "discopop@lists.parallel.informatik.tu-darmstadt.de"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: C++",
+    "Topic :: Software Development",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.discopop.tu-darmstadt.de/"
+Repository = "https://github.com/discopop-project/OpenMP-Microbench"
+
+[project.scripts]
+discopop_openmp_microbench = "discopop_openmp_microbench.__main__:main"
+
+[tool.hatch.version]
+path = "VERSION"
+pattern = "(?P<version>.*)"
+
+# Only the sources of the calibration are packaged. They are compiled when it runs, not during the installation: the
+# results depend on the compiler, and a machine without one has to be able to install the package.
+# Keep the list in sync with _SOURCES in discopop_openmp_microbench/calibration.py.
+[tool.hatch.build.targets.wheel]
+packages = ["discopop_openmp_microbench"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"calibration_bench.cc" = "discopop_openmp_microbench/sources/calibration_bench.cc"
+"doall_tests.cc" = "discopop_openmp_microbench/sources/doall_tests.cc"
+"reduction_tests.cc" = "discopop_openmp_microbench/sources/reduction_tests.cc"
+"commons.h" = "discopop_openmp_microbench/sources/commons.h"
+"doall_bench.h" = "discopop_openmp_microbench/sources/doall_bench.h"
+"reduction_bench.h" = "discopop_openmp_microbench/sources/reduction_bench.h"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/discopop_openmp_microbench",
+    "/tests",
+    "/VERSION",
+    "/calibration_bench.cc",
+    "/doall_tests.cc",
+    "/reduction_tests.cc",
+    "/commons.h",
+    "/doall_bench.h",
+    "/reduction_bench.h",
+]
