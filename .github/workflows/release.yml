@@ -1,0 +1,122 @@
+# This file is part of the DiscoPoP software (http://www.discopop.tu-darmstadt.de)
+#
+# Copyright (c) 2020, Technische Universitaet Darmstadt, Germany
+#
+# This software may be modified and distributed under the terms of
+# the 3-Clause BSD License.  See the LICENSE file in the package base
+# directory for details.
+
+name: "Release"
+
+# A release is a change of the file VERSION merged into master. Once the CI of a push to master succeeded, this workflow
+# publishes the package if its VERSION is not on PyPI yet (scripts/release.py plan) and tags the commit (v<version>).
+# Whether a release is stable or a pre-release follows from its version. A failed run can be started again manually.
+# PyPI has to list this workflow (release.yml, environment "pypi") as a trusted publisher, see README.md.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one release at a time, and never cancel one that is uploading
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: "Plan and build"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # the CI runs of a manually released commit
+    # a successful CI run of a push to master, or a manual run on master
+    if: >-
+      ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push' && github.event.workflow_run.path == '.github/workflows/ci.yml')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') }}
+    env:
+      # the commit the CI tested, even if master moved on since
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    outputs:
+      sha: ${{ env.SHA }}
+      publish: ${{ steps.plan.outputs.publish }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      # a manual run (to repeat a failed release) publishes only a commit whose CI succeeded, like an automatic one
+      - name: Check the CI of a manually released commit
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusions="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --event push \
+            --json conclusion --jq '.[].conclusion')"
+          if ! grep -qx success <<< "$conclusions"; then
+            echo "::error title=Release::No successful CI run of the push of $SHA (found: ${conclusions:-none})." >&2
+            exit 1
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Plan the release
+        id: plan
+        run: |
+          python -m pip install build packaging
+          python scripts/release.py plan
+
+      - name: Build the package
+        if: ${{ steps.plan.outputs.publish == 'true' }}
+        run: python -m build
+
+      - name: Store the package
+        if: ${{ steps.plan.outputs.publish == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+
+  # a job of its own, so that no code of the build runs with the permission to publish
+  publish:
+    name: "Publish to PyPI and tag"
+    needs: build
+    if: ${{ needs.build.outputs.publish == 'true' }}
+    runs-on: ubuntu-24.04
+    # PyPI's trusted publisher names this environment; required reviewers on it add an approval before the upload
+    environment: pypi
+    permissions:
+      contents: write # the tag
+      id-token: write # trusted publishing
+    env:
+      SHA: ${{ needs.build.outputs.sha }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - name: Load the package
+        uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist/
+
+      - name: Publish discopop-openmp-microbench
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+      # after the upload. If it fails, a new run does not repeat it, as the version is on PyPI then: tag by hand
+      - name: Tag the commit
+        run: scripts/tag_release.sh "v$VERSION" "$SHA"

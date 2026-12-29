@@ -1,0 +1,73 @@
+# This file is part of the DiscoPoP software (http://www.discopop.tu-darmstadt.de)
+#
+# Copyright (c) 2020, Technische Universitaet Darmstadt, Germany
+#
+# This software may be modified and distributed under the terms of
+# the 3-Clause BSD License.  See the LICENSE file in the package base
+# directory for details.
+
+name: "CI"
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: "Python ${{ matrix.python }}"
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"] # the oldest supported and the newest version
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install the prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ clang libomp-dev
+          python -m pip install build twine pytest packaging black==26.10.1 ruff==0.17.6 mypy==2.4.1
+
+      - name: Check the Python code and the version
+        run: |
+          python -m black -l 120 --check discopop_openmp_microbench scripts tests
+          python -m ruff check --line-length 120 discopop_openmp_microbench scripts tests
+          python -m mypy --strict discopop_openmp_microbench scripts/release.py
+          python scripts/release.py check
+
+      - name: Build all benchmarks with CMake
+        run: |
+          for compiler in g++ clang++; do
+            cmake -S . -B "build/$compiler" -DCMAKE_CXX_COMPILER="$compiler"
+            cmake --build "build/$compiler" -j "$(nproc)"
+            "build/$compiler/calibration_bench" -T 2
+          done
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Build the package
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+
+      # outside of the checkout, so that the installed package and its sources are used
+      - name: Install the wheel and calibrate
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          venv/bin/discopop_openmp_microbench -T 2 -O calibration.json
+          cat calibration.json

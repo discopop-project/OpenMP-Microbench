@@ -49,6 +49,11 @@ result = calibrate(threads=8)  # result.doall_delay_us, result.reduction_delay_u
 ```
 The default compiler is `$CXX` (unless it is a wrapper of DiscoPoP), otherwise `clang++` or the newest `clang++-<N>`. `g++` has to be selected explicitly, as its OpenMP runtime has other delays.
 
+### Releases of the Python package
+A release is a change of the file `VERSION` merged into `master`: after the successful CI run of this push, the workflow "Release" publishes the package if this version is not on PyPI yet, and tags the commit with `v<version>`. The version alone decides whether it is a pre-release (e.g. `0.2.0a1`). If a release failed, start the workflow manually on `master`.
+
+The upload uses [trusted publishing](https://docs.pypi.org/trusted-publishers/): PyPI has to know this repository, the workflow `release.yml` and the environment `pypi`.
+
 ## How to set a different compiler
 This make file is automatically created by cmake with the CMakeList.txt, which uses the system's standard compiler.
 If you want to set a different compiler, you can define it and build the project the following way:

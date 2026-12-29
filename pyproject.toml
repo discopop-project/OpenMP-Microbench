@@ -58,7 +58,7 @@ packages = ["discopop_openmp_microbench"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/discopop_openmp_microbench",
-    "/tests",
+    "/tests/test_calibration.py",
     "/VERSION",
     "/calibration_bench.cc",
     "/doall_tests.cc",
