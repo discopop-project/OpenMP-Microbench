@@ -17,6 +17,27 @@
 3. Run the benchmark. The config file is automatically detected if it's in the same directory
 4. Look at the output with Extra-P or in the stdout
 
+## Quick calibration
+`calibration_bench` measures the values a tool needs to decide which loops are worth being parallelized on this machine. It takes about a second and has no config file:
+```bash
+cmake -S . -B build
+cmake --build build --target calibration_bench
+build/calibration_bench -T 8 -O calibration.json
+```
+Without `-T`, it uses the number of threads of the OpenMP runtime (`OMP_NUM_THREADS` or all CPUs), without `-O`, it prints the results:
+```json
+{
+  "threads": 8,
+  "doall_delay_us": 16.8,
+  "reduction_delay_us": 33.5,
+  "speedup": 6.6
+}
+```
+- `doall_delay_us`, `reduction_delay_us`: overhead (see the tests `DOALL` and `FOR`) of a loop with one tiny iteration per thread, i.e. the time to start and end it. The loops follow each other directly; after longer serial parts, starting a loop takes more time.
+- `speedup`: sequential / parallel time of a compute-bound loop, i.e. an upper bound for real loops.
+
+The delays depend on the OpenMP runtime, so use the compiler of the program to be parallelized. Other processes on the machine lower the speedup considerably. Unlike the other benchmarks, this one does not need `omp.h`. It exits with an error if the compiler does not support OpenMP or if the requested number of threads is not available.
+
 ## How to set a different compiler
 This make file is automatically created by cmake with the CMakeList.txt, which uses the system's standard compiler.
 If you want to set a different compiler, you can define it and build the project the following way:
