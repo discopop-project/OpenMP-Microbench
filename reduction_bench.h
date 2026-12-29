@@ -3,6 +3,12 @@
 
 #include "commons.h"
 
+/// @brief The value of the num_tasks clause of ReductionTaskloopNumTasks
+extern unsigned long long num_tasks;
+
+/// @brief The value of the grainsize clause of ReductionTaskloopGrainsize
+extern unsigned long long grainsize;
+
 /// @brief Reduction clause with a DoAll loop
 /// @param data the configuration for the microbenchmark
 void ReductionFor(const DataPoint& data);

@@ -3,6 +3,11 @@
 
 #include "commons.h"
 
+// In case this doesn't get compiled with the Environment Variables set by CMake and Make
+#ifndef ARRAY_SIZE
+#define ARRAY_SIZE 1
+#endif
+
 /// @brief Benchmark for an array in combination with shared clause and parallel for separated
 /// @param data the configuration for the microbenchmark
 void TestDoallSeparated(const DataPoint& data);
