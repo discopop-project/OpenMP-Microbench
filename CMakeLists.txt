@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-project(ppt_p4)
+project(ppt_p4 CXX)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0")
@@ -51,4 +51,17 @@ if(OPENMP_FOUND)
 #    target_link_libraries(sync_bench PUBLIC OpenMP::OpenMP_CXX)
 #    target_link_libraries(gpuoffloading_bench PUBLIC OpenMP::OpenMP_CXX)
 #    target_link_libraries(tasktree_bench PUBLIC OpenMP::OpenMP_CXX)
+endif()
+
+# Quick calibration, see README.md. It does not need omp.h, which is missing if clang is installed without its OpenMP
+# development package. find_package(OpenMP) fails in this case, although the compiler and the runtime are usable.
+add_executable(calibration_bench calibration_bench.cc doall_tests.cc reduction_tests.cc)
+target_compile_definitions(calibration_bench PRIVATE ARRAY_SIZE=1)
+# only the loop for the speedup: the tests rely on -O0, their work is removed otherwise
+set_source_files_properties(calibration_bench.cc PROPERTIES COMPILE_OPTIONS -O2)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(calibration_bench PUBLIC OpenMP::OpenMP_CXX)
+else()
+    target_compile_options(calibration_bench PRIVATE -fopenmp)
+    target_link_options(calibration_bench PRIVATE -fopenmp)
 endif()
