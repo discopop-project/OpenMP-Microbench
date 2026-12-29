@@ -68,7 +68,8 @@ double MeasureDelay(Test test, Test reference, unsigned int threads) {
 
 /// @brief Optimized, compute-bound work. The existing tests are compiled without optimizations, and the cores of hybrid
 /// CPUs differ more for such code than for the one of real programs, which lowers the speedup.
-static inline double Compute(double value, long steps) {
+/// Not inlined, so that the sequential and the parallel loop run the same code: GCC 13 vectorizes only the former.
+__attribute__((noinline)) static double Compute(double value, long steps) {
     for (long i = 0; i < steps; i++) {
         value = value * 1.0000001 + 0.5;
     }
