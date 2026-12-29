@@ -11,7 +11,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "discopop-openmp-microbench"
+name = "discopop-microbenchmark"
 dynamic = ["version"]
 description = "DiscoPoP OpenMP Microbenchmark: start-up delays of parallel loops and speedup of the machine it runs on"
 readme = "README.md"
@@ -35,7 +35,7 @@ Homepage = "https://www.discopop.tu-darmstadt.de/"
 Repository = "https://github.com/discopop-project/OpenMP-Microbench"
 
 [project.scripts]
-discopop_openmp_microbench = "discopop_openmp_microbench.__main__:main"
+discopop_microbenchmark = "discopop_microbenchmark.__main__:main"
 
 [tool.hatch.version]
 path = "VERSION"
@@ -43,21 +43,21 @@ pattern = "(?P<version>.*)"
 
 # Only the sources of the calibration are packaged. They are compiled when it runs, not during the installation: the
 # results depend on the compiler, and a machine without one has to be able to install the package.
-# Keep the list in sync with _SOURCES in discopop_openmp_microbench/calibration.py.
+# Keep the list in sync with _SOURCES in discopop_microbenchmark/calibration.py.
 [tool.hatch.build.targets.wheel]
-packages = ["discopop_openmp_microbench"]
+packages = ["discopop_microbenchmark"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"calibration_bench.cc" = "discopop_openmp_microbench/sources/calibration_bench.cc"
-"doall_tests.cc" = "discopop_openmp_microbench/sources/doall_tests.cc"
-"reduction_tests.cc" = "discopop_openmp_microbench/sources/reduction_tests.cc"
-"commons.h" = "discopop_openmp_microbench/sources/commons.h"
-"doall_bench.h" = "discopop_openmp_microbench/sources/doall_bench.h"
-"reduction_bench.h" = "discopop_openmp_microbench/sources/reduction_bench.h"
+"calibration_bench.cc" = "discopop_microbenchmark/sources/calibration_bench.cc"
+"doall_tests.cc" = "discopop_microbenchmark/sources/doall_tests.cc"
+"reduction_tests.cc" = "discopop_microbenchmark/sources/reduction_tests.cc"
+"commons.h" = "discopop_microbenchmark/sources/commons.h"
+"doall_bench.h" = "discopop_microbenchmark/sources/doall_bench.h"
+"reduction_bench.h" = "discopop_microbenchmark/sources/reduction_bench.h"
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/discopop_openmp_microbench",
+    "/discopop_microbenchmark",
     "/tests/test_calibration.py",
     "/VERSION",
     "/calibration_bench.cc",

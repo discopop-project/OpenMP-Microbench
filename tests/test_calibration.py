@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from discopop_openmp_microbench import CalibrationError, calibrate, find_compiler
+from discopop_microbenchmark import CalibrationError, calibrate, find_compiler
 
 
 def _add_program(directory: Path, name: str, script: str = "") -> None:
@@ -83,7 +83,7 @@ def test_the_machine_is_measured(compiler: str, tmp_path: Path, gcc: bool) -> No
             pytest.skip("g++ is not installed")
     threads = min(2, os.cpu_count() or 1)
     output = tmp_path / "result.json"
-    command = [sys.executable, "-m", "discopop_openmp_microbench", "-T", str(threads), "-O", str(output)]
+    command = [sys.executable, "-m", "discopop_microbenchmark", "-T", str(threads), "-O", str(output)]
     subprocess.run(command + ["--compiler", compiler], check=True)
 
     result = json.loads(output.read_text())

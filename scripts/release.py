@@ -23,7 +23,7 @@ from pathlib import Path
 
 from packaging.version import InvalidVersion, Version
 
-PYPI_URL = "https://pypi.org/pypi/discopop-openmp-microbench/json"
+PYPI_URL = "https://pypi.org/pypi/discopop-microbenchmark/json"
 VERSION_FILE = Path(__file__).resolve().parents[1] / "VERSION"
 
 

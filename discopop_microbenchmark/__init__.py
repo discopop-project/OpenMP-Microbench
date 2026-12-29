@@ -6,6 +6,6 @@
 # the 3-Clause BSD License.  See the LICENSE file in the package base
 # directory for details.
 
-from discopop_openmp_microbench.calibration import CalibrationError, CalibrationResult, calibrate, find_compiler
+from discopop_microbenchmark.calibration import CalibrationError, CalibrationResult, calibrate, find_compiler
 
 __all__ = ["CalibrationError", "CalibrationResult", "calibrate", "find_compiler"]

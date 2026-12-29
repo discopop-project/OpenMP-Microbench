@@ -39,12 +39,12 @@ Without `-T`, it uses the number of threads of the OpenMP runtime (`OMP_NUM_THRE
 The delays depend on the OpenMP runtime, so use the compiler of the program to be parallelized. Other processes on the machine lower the speedup considerably. Unlike the other benchmarks, this one does not need `omp.h`. It exits with an error if the compiler does not support OpenMP or if the requested number of threads is not available.
 
 ### Python package
-The package `discopop-openmp-microbench` contains the sources of the calibration and compiles them when it runs, not during the installation. In the checkout, install it with `pip install .`:
+The package `discopop-microbenchmark` contains the sources of the calibration and compiles them when it runs, not during the installation. In the checkout, install it with `pip install .`:
 ```bash
-discopop_openmp_microbench -T 8 -O calibration.json --compiler clang++
+discopop_microbenchmark -T 8 -O calibration.json --compiler clang++
 ```
 ```python
-from discopop_openmp_microbench import CalibrationError, calibrate
+from discopop_microbenchmark import CalibrationError, calibrate
 result = calibrate(threads=8)  # result.doall_delay_us, result.reduction_delay_us, result.speedup, ...
 ```
 The default compiler is `$CXX` (unless it is a wrapper of DiscoPoP), otherwise `clang++` or the newest `clang++-<N>`. `g++` has to be selected explicitly, as its OpenMP runtime has other delays.

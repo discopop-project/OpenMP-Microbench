@@ -11,7 +11,7 @@ import sys
 from argparse import ArgumentParser
 from dataclasses import asdict
 
-from discopop_openmp_microbench.calibration import CalibrationError, calibrate
+from discopop_microbenchmark.calibration import CalibrationError, calibrate
 
 
 def main() -> None:

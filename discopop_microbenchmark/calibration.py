@@ -65,7 +65,7 @@ def calibrate(threads: int | None = None, compiler: str | None = None) -> Calibr
     compiler = compiler or find_compiler()
     command = shlex.split(compiler)
     sources = _get_source_directory()
-    with tempfile.TemporaryDirectory(prefix="discopop_openmp_microbench_") as directory:
+    with tempfile.TemporaryDirectory(prefix="discopop_microbenchmark_") as directory:
         objects = []
         for source, optimization in _SOURCES.items():
             objects.append(os.path.join(directory, source + ".o"))

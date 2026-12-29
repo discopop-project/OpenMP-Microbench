@@ -114,7 +114,7 @@ jobs:
           name: package
           path: dist/
 
-      - name: Publish discopop-openmp-microbench
+      - name: Publish discopop-microbenchmark
         uses: pypa/gh-action-pypi-publish@release/v1
 
       # after the upload. If it fails, a new run does not repeat it, as the version is on PyPI then: tag by hand
